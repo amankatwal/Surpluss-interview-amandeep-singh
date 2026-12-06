@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+}
+
+enum WebhookEventStatus {
+  PENDING
+  PROCESSING
+  RETRY_WAIT
+  SUCCEEDED
+  PERMANENTLY_FAILED
+
+  @@map("webhook_event_status")
+}
+
+enum ProcessingAttemptResult {
+  PROCESSING
+  SUCCEEDED
+  RETRY_SCHEDULED
+  PERMANENTLY_FAILED
+  LEASE_EXPIRED
+  LOST_LEASE
+
+  @@map("processing_attempt_result")
+}
+
+model WebhookEvent {
+  id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId                String                 @unique @map("event_id")
+  eventType              String                 @map("event_type")
+  payload                Json                   @db.JsonB
+  payloadHash            String?                @map("payload_hash")
+  status                 WebhookEventStatus     @default(PENDING)
+  receivedAt             DateTime               @default(now()) @map("received_at") @db.Timestamptz(6)
+  updatedAt              DateTime               @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  totalAttempts          Int                    @default(0) @map("total_attempts")
+  attemptsInCurrentCycle Int                    @default(0) @map("attempts_in_current_cycle")
+  retryGeneration        Int                    @default(0) @map("retry_generation")
+  maxAttempts            Int                    @default(5) @map("max_attempts")
+  nextAttemptAt          DateTime?              @map("next_attempt_at") @db.Timestamptz(6)
+  leaseOwner             String?                @map("lease_owner")
+  leaseToken             String?                @map("lease_token")
+  leaseExpiresAt         DateTime?              @map("lease_expires_at") @db.Timestamptz(6)
+  lastError              String?                @map("last_error")
+  processedAt            DateTime?              @map("processed_at") @db.Timestamptz(6)
+
+  attempts       ProcessingAttempt[]
+  processedOrder ProcessedOrder?
+
+  @@index([status, nextAttemptAt], name: "idx_webhook_events_eligible")
+  @@index([status, leaseExpiresAt], name: "idx_webhook_events_expired_leases")
+  @@index([status, receivedAt], name: "idx_webhook_events_status_received")
+  @@index([receivedAt], name: "idx_webhook_events_received_at")
+  @@map("webhook_events")
+}
+
+model ProcessingAttempt {
+  id             String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId        String                  @map("event_id")
+  attemptNumber  Int                     @map("attempt_number")
+  retryGeneration Int                    @map("retry_generation")
+  workerId       String                  @map("worker_id")
+  claimToken     String                  @map("claim_token")
+  startedAt      DateTime                @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt     DateTime?               @map("finished_at") @db.Timestamptz(6)
+  result         ProcessingAttemptResult
+  errorMessage   String?                 @map("error_message")
+
+  event WebhookEvent @relation(fields: [eventId], references: [eventId], onDelete: Restrict)
+
+  @@unique([eventId, attemptNumber], name: "uq_processing_attempt_event_attempt")
+  @@index([eventId, startedAt], name: "idx_processing_attempts_event_started")
+  @@index([workerId, startedAt], name: "idx_processing_attempts_worker_started")
+  @@map("processing_attempts")
+}
+
+model ProcessedOrder {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId     String   @map("order_id")
+  eventId     String   @unique @map("event_id")
+  processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+
+  event WebhookEvent @relation(fields: [eventId], references: [eventId], onDelete: Restrict)
+
+  @@index([orderId], name: "idx_processed_orders_order_id")
+  @@index([processedAt], name: "idx_processed_orders_processed_at")
+  @@map("processed_orders")
+}

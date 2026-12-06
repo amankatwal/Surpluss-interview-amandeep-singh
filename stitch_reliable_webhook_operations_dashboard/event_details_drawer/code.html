@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Details Drawer — Reliable Webhook Processor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'status-pending': '#475569',
+        'on-status-pending': '#FFFFFF',
+        'status-pending-bg': '#F1F5F9',
+        'on-status-pending-bg': '#334155',
+        'status-processing': '#1D4ED8',
+        'on-status-processing': '#FFFFFF',
+        'status-processing-bg': '#EFF6FF',
+        'on-status-processing-bg': '#1E40AF',
+        'status-retry': '#B45309',
+        'on-status-retry': '#FFFFFF',
+        'status-retry-bg': '#FFFBEB',
+        'on-status-retry-bg': '#92400E',
+        'status-succeeded': '#15803D',
+        'on-status-succeeded': '#FFFFFF',
+        'status-succeeded-bg': '#F0FDF4',
+        'on-status-succeeded-bg': '#166534',
+        'status-failed': '#B91C1C',
+        'on-status-failed': '#FFFFFF',
+        'status-failed-bg': '#FEF2F2',
+        'on-status-failed-bg': '#991B1B',
+        'code-surface': '#0F172A',
+        'on-code-surface': '#E2E8F0',
+        'light-primary': '#3525CD',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#4F46E5',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#475569',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F1F5F9',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8FAFC',
+        'light-surface-container': '#F1F5F9',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#F1F5F9',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#C3C0FF',
+        'dark-primary': '#C3C0FF',
+        'dark-on-primary': '#1D00A5',
+        'dark-primary-container': '#4F46E5',
+        'dark-on-primary-container': '#DAD7FF',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0F172A',
+        'dark-secondary-container': '#1E293B',
+        'dark-on-secondary-container': '#E2E8F0',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#450A0A',
+        'dark-error-container': '#7F1D1D',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#0F172A',
+        'dark-on-background': '#F8FAFC',
+        'dark-surface': '#1E293B',
+        'dark-surface-dim': '#0F172A',
+        'dark-surface-bright': '#334155',
+        'dark-surface-container-lowest': '#0F172A',
+        'dark-surface-container-low': '#1E293B',
+        'dark-surface-container': '#334155',
+        'dark-surface-container-high': '#475569',
+        'dark-surface-container-highest': '#64748B',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F8FAFC',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#3525CD',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'metric': ['"Archivo"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'metric-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&amp;family=Lato:wght@400;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile / Tablet Top Bar -->
+    <div class="lg:hidden flex items-center justify-between px-gutter-md py-gutter-sm bg-light-surface border-b border-light-outline-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-7 h-7 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"></path><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"></path><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"></path></svg>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Reliable Webhook Processor</span>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex lg:w-[248px] lg:shrink-0 bg-light-surface border-r border-light-outline-variant flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex items-center gap-gutter-sm">
+          <div class="w-7 h-7 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"></path><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"></path><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"></path></svg>
+          </div>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface whitespace-nowrap">Reliable Webhook Processor</span>
+        </div>
+
+        <nav aria-label="Primary navigation" class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-surface-container text-light-primary font-label text-label-lg">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#events-table" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg>
+            <span data-design-text-token="label-lg">Events</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">System Information</span>
+          <div class="flex items-center gap-gutter-xs text-light-on-surface-variant">
+            <span class="w-2 h-2 rounded-full bg-status-succeeded shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">PostgreSQL · 2 Workers</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">NestJS API · Healthy</span>
+        </div>
+        <div class="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Version</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">v1.4.2</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content (behind open drawer) -->
+    <main class="flex-1 min-w-0 p-gutter-md lg:p-page-margin flex flex-col gap-gutter-lg">
+      <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">System Overview</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">Webhook Operations</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Monitor incoming webhook events, processing activity and failures.</p>
+        </div>
+      </header>
+
+      <section aria-label="Event summary statistics" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-gutter-md items-stretch">
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface-variant">Total Events</span>
+          <span class="font-metric text-metric-lg text-light-on-surface tabular-nums">1,428</span>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface-variant">Pending</span>
+          <span class="font-metric text-metric-lg text-light-on-surface tabular-nums">14</span>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface-variant">Processing</span>
+          <span class="font-metric text-metric-lg text-light-on-surface tabular-nums">8</span>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface-variant">Retry Waiting</span>
+          <span class="font-metric text-metric-lg text-light-on-surface tabular-nums">19</span>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface-variant">Succeeded</span>
+          <span class="font-metric text-metric-lg text-light-on-surface tabular-nums">1,382</span>
+        </article>
+        <article class="h-full bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface-variant">Permanently Failed</span>
+          <span class="font-metric text-metric-lg text-light-on-surface tabular-nums">5</span>
+        </article>
+      </section>
+
+      <section id="events-table" class="flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">Recent Webhook Events</h2>
+        <div class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant">Event ID</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant">Event Type</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant">Status</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant">Received At</span></th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm"><span class="font-label text-label-md text-light-on-surface-variant">Attempts</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr class="bg-light-surface-container-low">
+                  <td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-md text-light-on-surface">evt_8a4c19e2</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="font-body text-body-sm text-light-on-surface">order.created</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-status-failed-bg text-on-status-failed-bg border border-light-outline-variant font-mono text-mono-sm">permanently_failed</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Dec 04, 21:34:12</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="font-body text-body-sm text-light-on-surface tabular-nums">3</span></td>
+                </tr>
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm"><span class="font-mono text-mono-md text-light-on-surface">evt_7c2b04d1</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="font-body text-body-sm text-light-on-surface">order.created</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-status-succeeded-bg text-on-status-succeeded-bg border border-light-outline-variant font-mono text-mono-sm">succeeded</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Dec 04, 21:38:05</span></td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="font-body text-body-sm text-light-on-surface tabular-nums">3</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Backdrop + Open Right-Side Event Details Drawer -->
+  <div class="fixed inset-0 z-40 bg-light-surface-container-highest/45" aria-hidden="true"></div>
+  <aside class="fixed inset-y-0 right-0 z-50 w-full max-w-xl bg-light-surface border-l border-light-outline-variant shadow-xl flex flex-col" aria-label="Event details panel">
+    <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-md shrink-0">
+      <div class="flex flex-col gap-gutter-xs min-w-0">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline uppercase">Event Details</span>
+        <div class="flex items-center gap-gutter-sm flex-wrap">
+          <h2 data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface">evt_8a4c19e2</h2>
+          <span data-component-id="badge-failed" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-status-failed-bg text-on-status-failed-bg border border-light-outline-variant">
+            <span class="w-1.5 h-1.5 rounded-full bg-status-failed" aria-hidden="true"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">permanently_failed</span>
+          </span>
+        </div>
+      </div>
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close details panel" class="inline-flex items-center justify-center p-gutter-sm rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </header>
+
+    <div class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- A. Event Overview -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Event Overview</h3>
+        <dl class="grid grid-cols-2 gap-gutter-md p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant">
+          <div class="flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant">Event ID</dt>
+            <dd class="font-mono text-mono-sm text-light-on-surface">evt_8a4c19e2</dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant">Event Type</dt>
+            <dd class="font-mono text-mono-sm text-light-on-surface">order.created</dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant">Current Status</dt>
+            <dd><span class="font-mono text-mono-sm text-on-status-failed-bg bg-status-failed-bg px-gutter-sm py-0.5 rounded border border-light-outline-variant">permanently_failed</span></dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant">Received At</dt>
+            <dd class="font-body text-body-sm text-light-on-surface tabular-nums">Dec 04, 21:34:12</dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant">Total Attempts</dt>
+            <dd class="font-body text-body-sm text-light-on-surface tabular-nums">3</dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <dt class="font-label text-label-sm text-light-on-surface-variant">Retry Generation</dt>
+            <dd class="font-body text-body-sm text-light-on-surface tabular-nums">1</dd>
+          </div>
+          <div class="flex flex-col gap-gutter-xs col-span-2">
+            <dt class="font-label text-label-sm text-light-on-surface-variant">Last Error</dt>
+            <dd class="font-mono text-mono-sm text-on-status-failed-bg bg-status-failed-bg border border-light-outline-variant rounded px-gutter-sm py-gutter-xs">PostgreSQL serialization failure on processed_orders insert (40001)</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- B. Original Payload -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Original Payload</h3>
+          <button id="copy-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+            <span id="copy-lbl" class="font-label text-label-sm">Copy JSON</span>
+          </button>
+        </div>
+        <pre class="p-gutter-md rounded-md bg-code-surface text-on-code-surface font-mono text-mono-sm overflow-x-auto leading-relaxed">{
+  <span class="text-dark-primary">&#34;eventId&#34;</span>: <span class="text-status-succeeded-bg">&#34;evt_8a4c19e2&#34;</span>,
+  <span class="text-dark-primary">&#34;type&#34;</span>: <span class="text-status-succeeded-bg">&#34;order.created&#34;</span>,
+  <span class="text-dark-primary">&#34;data&#34;</span>: {
+    <span class="text-dark-primary">&#34;orderId&#34;</span>: <span class="text-status-succeeded-bg">&#34;ORD-1042&#34;</span>,
+    <span class="text-dark-primary">&#34;customerId&#34;</span>: <span class="text-status-succeeded-bg">&#34;CUS-88&#34;</span>,
+    <span class="text-dark-primary">&#34;simulate&#34;</span>: <span class="text-status-succeeded-bg">&#34;fail_always&#34;</span>
+  }
+}</pre>
+      </section>
+
+      <!-- C. Processing Attempt History -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Processing Attempt History</h3>
+        <ol class="relative flex flex-col gap-gutter-md pl-gutter-md border-l border-light-outline-variant ml-gutter-sm">
+          <li class="relative">
+            <span class="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-status-failed ring-4 ring-light-surface" aria-hidden="true"></span>
+            <div class="p-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-lg text-light-on-surface">Attempt #1</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant px-gutter-xs py-0.5 rounded bg-light-surface border border-light-outline-variant">worker-1</span>
+                </div>
+                <span class="font-label text-label-sm px-gutter-sm py-0.5 rounded bg-status-failed-bg text-on-status-failed-bg">Failed</span>
+              </div>
+              <div class="flex items-center gap-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span>Started: 21:34:12.104</span>
+                <span>Finished: 21:34:12.482</span>
+              </div>
+              <p class="font-mono text-mono-sm text-on-status-failed-bg bg-status-failed-bg rounded px-gutter-sm py-gutter-xs mt-gutter-xs">Upstream inventory timeout after 350ms</p>
+            </div>
+          </li>
+
+          <li class="relative">
+            <span class="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-status-failed ring-4 ring-light-surface" aria-hidden="true"></span>
+            <div class="p-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-lg text-light-on-surface">Attempt #2</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant px-gutter-xs py-0.5 rounded bg-light-surface border border-light-outline-variant">worker-2</span>
+                </div>
+                <span class="font-label text-label-sm px-gutter-sm py-0.5 rounded bg-status-failed-bg text-on-status-failed-bg">Failed</span>
+              </div>
+              <div class="flex items-center gap-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span>Started: 21:34:27.018</span>
+                <span>Finished: 21:34:27.391</span>
+              </div>
+              <p class="font-mono text-mono-sm text-on-status-failed-bg bg-status-failed-bg rounded px-gutter-sm py-gutter-xs mt-gutter-xs">Upstream inventory timeout after 350ms</p>
+            </div>
+          </li>
+
+          <li class="relative">
+            <span class="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-status-failed ring-4 ring-light-surface" aria-hidden="true"></span>
+            <div class="p-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-label text-label-lg text-light-on-surface">Attempt #3</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant px-gutter-xs py-0.5 rounded bg-light-surface border border-light-outline-variant">worker-1</span>
+                </div>
+                <span class="font-label text-label-sm px-gutter-sm py-0.5 rounded bg-status-failed-bg text-on-status-failed-bg">Failed</span>
+              </div>
+              <div class="flex items-center gap-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                <span>Started: 21:35:12.009</span>
+                <span>Finished: 21:35:12.410</span>
+              </div>
+              <p class="font-mono text-mono-sm text-on-status-failed-bg bg-status-failed-bg rounded px-gutter-sm py-gutter-xs mt-gutter-xs">PostgreSQL serialization failure on processed_orders insert (40001)</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-md shrink-0">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Automatic retries exhausted.</span>
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container hover:bg-light-primary transition-colors duration-state-change">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Retry Event</span>
+      </button>
+    </footer>
+  </aside>
+
+  <script>
+    document.getElementById('copy-btn').addEventListener('click', () => {
+      const lbl = document.getElementById('copy-lbl');
+      lbl.textContent = 'Copied';
+      setTimeout(() => { lbl.textContent = 'Copy JSON'; }, 1500);
+    });
+  </script>
+
+
+</body></html>

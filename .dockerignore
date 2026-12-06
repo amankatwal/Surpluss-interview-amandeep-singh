@@ -1,0 +1,14 @@
+.git
+.pnpm-store
+node_modules
+**/node_modules
+**/dist
+**/.next
+coverage
+**/coverage
+.env
+.env.*
+!.env.example
+*.log
+stitch_reliable_webhook_processor_design_system.md
+stitch_reliable_webhook_operations_dashboard

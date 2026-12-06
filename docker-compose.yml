@@ -1,0 +1,128 @@
+x-database-url: &database-url "postgresql://${COMPOSE_POSTGRES_USER:-postgres}:${COMPOSE_POSTGRES_PASSWORD:-rwp_local_dev_only}@postgres:5432/${COMPOSE_POSTGRES_DB:-reliable_webhooks}?schema=public"
+x-database-environment: &database-environment
+  DATABASE_URL: *database-url
+  DIRECT_URL: *database-url
+x-worker-settings: &worker-settings
+  MAX_ATTEMPTS: ${MAX_ATTEMPTS:-5}
+  BASE_RETRY_DELAY_MS: ${BASE_RETRY_DELAY_MS:-1000}
+  MAX_RETRY_DELAY_MS: ${MAX_RETRY_DELAY_MS:-60000}
+  RETRY_JITTER_FACTOR: ${RETRY_JITTER_FACTOR:-0.2}
+  LEASE_DURATION_MS: ${LEASE_DURATION_MS:-30000}
+  LEASE_HEARTBEAT_INTERVAL_MS: ${LEASE_HEARTBEAT_INTERVAL_MS:-10000}
+  WORKER_POLL_INTERVAL_MS: ${WORKER_POLL_INTERVAL_MS:-1000}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: rwp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${COMPOSE_POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${COMPOSE_POSTGRES_PASSWORD:-rwp_local_dev_only}
+      POSTGRES_DB: ${COMPOSE_POSTGRES_DB:-reliable_webhooks}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  migrate:
+    image: rwp-migrate:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrate
+    environment: *database-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: rwp-api:local
+    container_name: rwp-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    environment:
+      <<: *database-environment
+      API_PORT: "3001"
+    ports:
+      - "127.0.0.1:${API_PORT:-3001}:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
+
+  worker-1:
+    image: rwp-worker:local
+    container_name: rwp-worker-1
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: worker
+    environment:
+      DATABASE_URL: *database-url
+      DIRECT_URL: *database-url
+      <<: *worker-settings
+      WORKER_ID: compose-worker-1
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  worker-2:
+    image: rwp-worker:local
+    container_name: rwp-worker-2
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: worker
+    environment:
+      DATABASE_URL: *database-url
+      DIRECT_URL: *database-url
+      <<: *worker-settings
+      WORKER_ID: compose-worker-2
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    image: rwp-web:local
+    container_name: rwp-web
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+      API_INTERNAL_BASE_URL: "http://api:3001"
+      DASHBOARD_POLL_INTERVAL_MS: ${DASHBOARD_POLL_INTERVAL_MS:-5000}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
